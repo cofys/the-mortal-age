@@ -22,7 +22,7 @@
  */
 "use strict";
 
-const { registerQuest, refreshQuestList, startDialogue, startTranscript } = require("../../quests/QuestRuntime");
+const { registerQuest, refreshQuestList, startDialogue, startTranscript, questNamed } = require("../../quests/QuestRuntime");
 const KingdomStore = require("../../kingdoms/KingdomStore");
 
 const QUEST_KEY = "the_heirless_crown";
@@ -248,9 +248,22 @@ const LAWRENCE_RETURN_STEPS = [
 // Talk-to interception (named hooks run before the generic transcript player)
 // ---------------------------------------------------------------------------
 
+/**
+ * Alfred Grimhand's Barcrawl owns this bartender once a player has started
+ * it: mid-crawl its option joins the canon transcript menu, and after the
+ * crawl a talk starts it over — both need the canon conversation, which this
+ * quest's start menu would replace. The rumor is for players who have not
+ * taken up the crawl.
+ */
+function barcrawlOwnsBartender(player) {
+  const barcrawl = questNamed("Alfred Grimhand's Barcrawl");
+  return !!barcrawl && barcrawl.getStage(player) >= 1;
+}
+
 function talkToBartender(event) {
   if (event.npcId !== BLUE_MOON_BARTENDER_ID) return false;
   if (quest.getStage(event.player) !== STAGE_NOT_STARTED) return false;
+  if (barcrawlOwnsBartender(event.player)) return false;
   startDialogue(apiRef, event.player, { npcId: event.npcId }, BARTENDER_START_STEPS);
   return true;
 }
