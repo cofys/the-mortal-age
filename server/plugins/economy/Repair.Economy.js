@@ -70,8 +70,11 @@ module.exports = function RepairEconomy(api) {
     const items = wornDamagedItems(player);
     const cost = totalRepairCost(items);
     if (cost <= 0) {
-      // Not our business — let BarrowsEquipment's Repair handler run.
-      return;
+      // Not our business — let the next handler run (BarrowsEquipment's
+      // Repair flow, or the NPC's own dialogue, e.g. Dunstan's quests).
+      // PluginManager's npc-action wrapper only treats `return false` as a
+      // yield; a bare return marks the event handled and shadows them.
+      return false;
     }
     const label = cost.toLocaleString("en-US");
     api.sendMultiChatboxPrompt(
