@@ -60,7 +60,7 @@ const QUESTS = [
   "SpiritsOfTheElid", "SwanSong", "TaiBwoWannaiTrio", "TailOfTwoCats",
   "TaleOfTheRighteous", "TasteOfHope", "TearsOfGuthix", "TempleOfIkov", "TempleOfTheEye",
   "TheFeud", "TheFinalDawn", "TheFremennikIsles",
-  "TheEmptyChair", "TheGolem", "TheHeartOfDarkness", "TheRedAxesAnswer", "TheTithesLedgers", "ThroneOfMiscellania", "TouristTrap",
+  "TheEmptyChair", "TheGeneralsShadow", "TheGolem", "TheHeartOfDarkness", "TheRedAxesAnswer", "TheTithesLedgers", "ThroneOfMiscellania", "TouristTrap",
   "TowerOfLife", "TreeGnomeVillage", "TribalTotem", "TrollRomance",
   "TrollStronghold", "TroubledTortugans", "TwilightPromise", "UndergroundPass",
   "ValeTotems", "VampyreSlayer", "Wanted", "Watchtower", "WaterfallQuest",
