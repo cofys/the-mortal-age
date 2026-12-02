@@ -69,6 +69,8 @@ function hexToRgba(hex: string): [number, number, number, number] {
 }
 const WORLD_MAP_CITIZEN_CAT_COLORS: Array<[number, number, number, number]> =
     WORLD_MAP_CITIZEN_CAT_HEX.map(hexToRgba);
+import { drawLockedAreas } from "../../../game/worldMap/WorldMapLockedAreas";
+import { getLeagueLockedAreas } from "../../../common/gamemode/GamemodeContentStore";
 import { scaleLogicalPixels } from "./scaleLogicalPixels";
 import { rectangleAlphas } from "./rectFill";
 import { usesLocalPlayerPose } from "./playerPose";
@@ -1903,6 +1905,19 @@ export function renderWidgetTreeGL(glr: GLRenderer, root: Widget, opts: GLRender
                     for (const square of retainedWorldMapSquares) {
                         osrsClient?.getWorldMapImageSource?.(square.mapX, square.mapY, square.level ?? worldMapLevel);
                     }
+                }
+
+                // Over the map tiles only: icons, markers, dots and tooltips stay unshaded.
+                const lockedAreas = getLeagueLockedAreas();
+                if (lockedAreas.length) {
+                    drawLockedAreas({
+                        renderer: glr,
+                        bounds: { x, y, w: width, h: height },
+                        worldToScreen: (worldX, worldY, plane) => {
+                            const displayPos = currentArea.position(plane, worldX, worldY);
+                            return displayPos ? projectDisplayToScreen(displayPos.x, displayPos.y) : undefined;
+                        },
+                    }, lockedAreas);
                 }
 
                 const mapElementCache =
