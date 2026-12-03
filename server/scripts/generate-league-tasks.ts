@@ -326,6 +326,11 @@ function questNames(): Map<string, string> {
     if (!file.endsWith(".js")) continue;
     const source = fs.readFileSync(path.join(QUESTS_DIR, file), "utf8");
     for (const match of source.matchAll(/^\s+name: "([^"]+)",?\s*$/gm)) names.set(plainName(match[1]), match[1]);
+    // A quest may name itself through a constant of its file (`const PAGE = "..."` ... `name: PAGE`).
+    for (const [, constant] of source.matchAll(/^\s+name: ([A-Z_]+),?\s*$/gm)) {
+      const name = new RegExp(`const ${constant} = "([^"]+)"`).exec(source)?.[1];
+      if (name) names.set(plainName(name), name);
+    }
   }
   return names;
 }
@@ -499,7 +504,7 @@ const MINIGAME_COMPLETIONS: Array<[RegExp, string[]]> = [
   [/^Complete Tombs of Amascut on normal or Expert(?: \d+ times)?$/i, ["Tombs of Amascut", "XM: Tombs of Amascut"]],
   [/^Defeat the Moons of Peril(?: \d+ times)?$/i, ["Moons of Peril"]],
   [/^Defeat the Royal Titans(?: \d+ times)?$/i, ["Royal Titans"]],
-  [/^Help the pyromancers defeat the Wintertodt(?: \d+ times)?$/i, ["Wintertodt"]],
+  [/^Help the pyromancers (?:defeat|subdue) the Wintertodt(?: \d+ times)?$/i, ["Wintertodt"]],
   [/^Defeat the Doom of Mokhaiotl at any delve level$/i, ["Doom of Mokhaiotl"]],
   [/^Loot a Chest \(Barrows\) once$/i, ["Barrows"]],
 ];
@@ -1299,7 +1304,8 @@ function combatTrigger(name: string, description: string, names: Names): Trigger
 function deriveTrigger(fullName: string, rawDescription: string, names: Names, wikiDescription = ""): { trigger?: Trigger; unmapped?: string } {
   const { npcs, quests, items, homes } = names;
   // "Successfully Cut a Red Topaz" is cutting one.
-  const name = fullName.replace(/^Successfully ([a-z])/i, (_all, letter: string) => letter.toUpperCase());
+  // "10 Skotizo Kills", "1 Tempoross Kill" are the kill tasks "Kill 10 Skotizo" (the description names the place or the minigame verb).
+  const name = fullName.replace(/^Successfully ([a-z])/i, (_all, letter: string) => letter.toUpperCase()).replace(/^(\d+) (.+?) Kills?$/i, "Kill $1 $2");
   let description = withoutRestatement(name, rawDescription);
   let match: RegExpExecArray | null;
   if ((match = /^Reach Level (\d+) ([A-Za-z]+)$/.exec(name)) && SKILLS[match[2].toLowerCase()]) {
@@ -1345,7 +1351,7 @@ function deriveTrigger(fullName: string, rawDescription: string, names: Names, w
   }
   // "Help the Spirit Anglers defeat Tempoross": Tempoross subdued (the minigame's tempoross:subdued;
   // no NPC dies).
-  if ((match = /^Help the Spirit Anglers defeat Tempoross(?: (\d+) times)?\.?$/i.exec(description))) {
+  if ((match = /^Help the Spirit Anglers (?:defeat|subdue) (?:the )?Tempoross(?: (\d+) times)?\.?$/i.exec(description))) {
     return { trigger: { kind: "tempoross", count: match[1] ? Number(match[1]) : 1 } };
   }
   // A key chest opened ("Open 15 of either Larran's Small Chest or Larran's Big Chest").
@@ -1740,7 +1746,8 @@ function deriveTrigger(fullName: string, rawDescription: string, names: Names, w
   // "Complete 5 Speed Tasks", "Complete all tasks for 3 bosses", "Kraken Combat Achievements"
   // (every task of that monster; the description names it as the plugin may: "for the Giant Mole").
   if ((match = /^Combat Achievements (Easy|Medium|Hard|Elite|Master|Grandmaster) Tier$/i.exec(name))) return { trigger: { kind: "ca-tier", tier: match[1] } };
-  if ((match = /^(\d+) Combat Achievements$/i.exec(name))) return { trigger: { kind: "ca-count", count: Number(match[1]) } };
+  if ((match = /^(\d+) Combat Achievements?$/i.exec(name))) return { trigger: { kind: "ca-count", count: Number(match[1]) } };
+  if ((match = /^(\d+) Combat Achievement Points$/i.exec(name))) return { trigger: { kind: "ca-points", points: Number(match[1]) } };
   if ((match = /^Complete (\d+) Speed Tasks?$/i.exec(name))) return { trigger: { kind: "ca-count", count: Number(match[1]), type: "speed" } };
   if ((match = /^Complete all tasks for (\d+) bosse?s?$/i.exec(name))) return { trigger: { kind: "ca-bosses", count: Number(match[1]) } };
   if (/ Combat Achievements$/i.test(name) && ((match = /^Complete all of the Combat Achievements for (?:the )?(.+?)\.?$/i.exec(description))
@@ -1803,8 +1810,14 @@ function deriveTrigger(fullName: string, rawDescription: string, names: Names, w
   // plugin's crop types) or of that crop, in the place that follows. A cactus is only grown in the
   // special patches and a redwood in the Farming Guild, so those places say nothing more.
   if (/^Check the health of /i.test(description)) {
+    // The three places with no bounds of their own are each the one league area holding that crop's
+    // patch there: Karamja for calquats (not Kastori or the Summer Shore), the Desert for Al Kharid's
+    // cactus patch (not the Farming Guild's), Misthalin for Fossil Island's hardwood patches (not the
+    // Locus Oasis or Anglers' Retreat). Any other unknown place leaves the row untriggered.
+    const areas: Record<string, string> = { "on karamja": "karamja", "in al kharid": "kharidian_desert", "on fossil island": "misthalin" };
     const spot = placeOf(description.replace(/\.$/, ""));
-    const said = spot.text.replace(/^Check the health of /i, "");
+    const where = / (on Karamja|in Al Kharid|on Fossil Island)$/i.exec(spot.text);
+    const said = (where ? spot.text.slice(0, where.index) : spot.text).replace(/^Check the health of /i, "");
     const count = Number(/^(\d+) /.exec(said)?.[1] ?? 1);
     const kind = said
       .replace(/^(?:any |an? |\d+ )/i, "").replace(/\.$/, "")
@@ -1816,11 +1829,13 @@ function deriveTrigger(fullName: string, rawDescription: string, names: Names, w
       "crystal tree": "CRYSTAL_TREE", "redwood tree": "REDWOOD",
     };
     // A cactus is the crop itself: a potato cactus, of the same kind of patch, is not one.
-    const crops: Record<string, string> = { "cactus": "CACTUS", "papaya tree": "PAPAYA", "dragonfruit tree": "DRAGONFRUIT", "mahogany tree": "MAHOGANY" };
+    const crops: Record<string, string> = { "cactus": "CACTUS", "potato cactus": "POTATO_CACTUS", "papaya tree": "PAPAYA", "dragonfruit tree": "DRAGONFRUIT", "mahogany tree": "MAHOGANY", "palm tree": "PALM", "magic tree": "MAGIC" };
     const trigger: Trigger | null = crops[kind] ? { kind: "check-health", crops: [crops[kind]], count } : types[kind] ? { kind: "check-health", types: [types[kind]], count } : null;
     if (trigger) {
       // A redwood is only grown in the Farming Guild, so that place says nothing more.
       if (spot.place && spot.place !== "farming-guild") trigger.place = spot.place;
+      // A plain cactus needs no area: the Wiki's note on it lets any patch count.
+      if (where && kind !== "cactus") trigger.area = AREA_IDS.get(areas[where[1].toLowerCase()])!;
       return { trigger };
     }
     return {};
