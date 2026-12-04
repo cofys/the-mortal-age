@@ -2172,6 +2172,10 @@ of LeaguePoints' `league:tasks` (id -> points); the task's points are its tier's
   - `desert-quarry:claimed` { player, amount } on Drew's claim, `atLeast` 500 in one claim (the Raging Echoes
     Wiki row: "All buckets of sand must be claimed in one go"); `waterskins:cactus-cut` { player } on every cut
     (Ours: watered or not); `zulrah:unique-dismantled` { player, itemId } on the blowpipe's Dismantle.
+- **Ornament kit rows** (overlay): `ornament-kits:applied` { player, kit, result } with `where` kit and, for the two scythe
+  tasks (Leagues IV and V), the scythe's result id, charged or uncharged (Holy 25736/25738, Sanguine 25739/25741; the Holy kit also
+  fits the Ghrazi rapier and Sanguinesti staff); "Recolour a piece of the Ancestral robes" (IV, V, VI) is the Twisted ancestral colour kit (Wiki:
+  Twisted ancestral colour kit, Holy ornament kit, Sanguine ornament kit; no recording of these three tasks found).
 - **Dark Chest and Mark of Grace rows** (Leagues IV and V, overlay): the Isle of Souls Dark Chest is an `object-op` on
   `chest:opened` (DarkChest.Thieving emits it as the loot is given; rsprox 1842 t1398); "Obtain a Mark of Grace" is
   a deed on `agility:mark-obtained` { player, course } from Agility's course-mark pickup, the nine rooftop courses
@@ -2401,6 +2405,60 @@ of LeaguePoints' `league:tasks` (id -> points); the task's points are its tier's
 - **Crafting deeds** (overlay): Ancient essence sums `mining:success` `amount` (0 when the ore was
   not kept); any Shayzien (1) piece is a `produce`; the colossal pouch is
   `runecrafting:pouches-stitched` { player }.
+- **TzHaar-Ket-Rak's Special challenge** (overlay): on a league character the menu lists the
+  "League-only Challenge" once the Sixth is completed - six Unbound JalTok-Jads (Wiki stats, 700
+  hitpoints) - and completing it emits `tzhaar-ket-rak:challenge-completed` number 8.
+- **Awakened Whisperer** (overlay): the Whispered combat achievement; an awakener's orb at the Odd
+  Figure now starts the awakened fight.
+- **Awakened Duke Sucellus** (overlay): the Duke Sucellus Sleeper combat achievement; an awakener's orb at
+  the asylum gate now starts the awakened fight.
+- **Bone statuette** (overlay): a blessed bone statuette found while stealing valuables.
+- **Aldarin statue** (overlay): `death-on-the-isle:statue-activated`, sent when the icon is placed on the Aldarin statue.
+- **Memories of Seren** (overlay): all four memoriam crystals added to the Memoriam Device; the Fragment of
+  Seren killed in the device's rematch.
+- **Blast mine** (overlay): runite ore collected from the operator at the blast mine (`areas/BlastMine`).
+- **Boss jar** (overlay): a jar stored in the achievement gallery's boss lair display.
+- **Statues, bells and Bardur** (overlay): all six statues of Ates activated
+  (`ates-statues:activated` from the pendant; the Aldarin one is Death on the Isle's, so the single Aldarin task stays unmapped); all eight Prifddinas bells rung (`prifddinas-bell:rung`); Fremennik gear
+  traded to Bardur after The Fremennik Trials (`bardur:traded`).
+- **Tickets, tools, tiers and times** (overlay): 50 Wilderness agility tickets redeemed at once; all four
+  Hallowed tools obtained; rum smuggling, which the Wiki says completes on unlocking Morytania; the Farming
+  Guild's 85 tier gate; the Sepulchre's fifth floor within 6:30 of the run's start; a trident enhanced by
+  Lieve McCracken.
+- **One-off uses and places** (overlay): Saradomin's light consumed, a gold ring lost in the Volcanic
+  Forge, a herring on the Grand Tree, sweets to a ghast (`novelty:used`, `items/NoveltyUses`); a mithril
+  bar at Mount Karuulm's Volcanic Furnace; a dense Tai Bwo Wannai jungle cut to its last stage; buying a
+  Paramaya ticket (ours: no sleeping scene exists).
+- **NPC errands and Peer** (overlay): Arnold's cabbage, a beer at the Old Nite, 20 iron sheets sold to
+  Franklin (after Swan Song) and Longramble fed through The Path of Glouphrie (`npc-errand:done`, `npcs/NpcErrands`); Malignius' mushroom line; a deposit in
+  Peer the Seer's box (`bank:deposit-box-deposited` with `source`); the headbang emote by Ket'sal K'uk.
+- **Galvek again** (overlay): Galvek killed in the Pool of Dreams "Reminisce" rematch.
+- **Ents and penguins** (overlay): a step onto an ent trail flower; an ent seed exchanged with an ent for a
+  nest; a Penguin Agility Course lap (the four sections in order).
+- **Chasm and bandits** (overlay): a recorded lift ride ending on the Chasm of Fire's third level
+  (`areas/ChasmOfFireLifts`); a desert bandit shouting at a Saradomin or Zamorak item (`npcs/BanditInsults`).
+  "Get a Gem from a Gorak" stays unmapped: the drop dumper reads the page's `dropversion = Gems,Full` as one
+  version and emits no table (fix belongs in osrsreboxed-db).
+- **Fishing Guild, own spirit trees, Inferior Demonbane** (overlay): coming in through the guild door
+  (`fishing-guild:entered`, from `Guild.Fishing` as the player crosses; rsprox 1149 tick 9188, refusal box rsprox
+  1001592 t22789); a trip from one grown spirit tree (or the player's house tree) to another; any kill whose
+  final blow is Inferior Demonbane (only demons can be hit with it).
+- **Existing content, newly tasked** (overlay, Demonic Pacts): reading the Rite of vile transference
+  (`arceuus:death-charge-upgraded`); Thurgo's redberry pie (`knights-sword:pie-given`); Grandpa Jack's rod
+  (`fishing-contest:rod-bought`); a Corrupted Gauntlet under 4:30 (`gauntlet:timed`, Echo runs included: Wiki task note, rsprox 1158; recorded difference: the same recording's normal 4:24.00 run at tick 9688 was not awarded, we follow the Wiki); a Water Surge
+  hit or splash on a Black dragon in Kandarin (`hit` with `npcs`); climbing Civitas' secret passage out
+  (loc 52624; rsprox 1098 tick 28178).
+- **Sit near a stolen cabbage** (overlay): the Sit down emote (tab slot 54) within 2 tiles of the Stolen cabbage by
+  Outer Fortis (rsprox 1098 tick 15647, done 1 tile away; the 2-tile reach is ours).
+- **Redwood shafts and the Karamja Spirit tree** (overlay): "Fletch 250 Redwood logs into arrow shafts" counts one
+  `fletching:made` per redwood log in League IV and sums the shafts in VI (its task note: 250 shafts, not logs); "grow a Spirit tree on Karamja" is `check-health` of
+  SPIRIT_TREE in area 2. Wiki only, no recording.
+- **Overlay-only places** (generator `PLACE_DEFS`): Auburn Valley (the Wiki's highlighted area, less Auburnvale), the Deep Wilderness and
+  Wilderness God Wars Dungeons and Ungael (map squares), Hosidius and Kourend Castle (boxes of ours). Used by: a cup
+  of tea in Auburn Valley (rsprox 1104 tick 1286), exactly 14 Prayer at a Hosidius altar, steel smithed at the castle
+  anvil, and 15 Vorkath without leaving Ungael. The dungeon entry and Golovanova theft rows are the generator's own.
+- **Jail and remains** (overlay, new places): a Port Sarim jail prisoner defeated in the cells; wyrm or
+  wyrmling bones buried within fifteen tiles of the Colossal Wyrm Remains (the distance is ours).
 - **Recorded deeds** (overlay), at the point live awards them: any Regicide trap is
   `regicide:trap-passed` { player, trap } (a snagged tripwire is no hop; rsprox 1103); the moon
   chest is `chests:opened` `key` moon (both tasks at once, rsprox 1151); the cow bell is
@@ -2421,8 +2479,7 @@ of LeaguePoints' `league:tasks` (id -> points); the task's points are its tier's
   5975 (rsprox 1098).
 - **Entrances the game answers** (overlay): `object-op` on `object:operated`, which only a click that
   something handled sends: the Haunted Mine's stairs (loc 4919, Walk-down; rsprox 1149 t912) and the
-  Hunter Guild's cave (loc 51761, Enter; rsprox 1107 t1632). The Fishing Guild's door (rsprox 1149
-  t9188) is left out: a refused door would count too.
+  Hunter Guild's cave (loc 51761, Enter; rsprox 1107 t1632).
 - **Single deeds** (overlay), each sent only on success: `silk-merchant:sold` { player, amount }
   (the Ardougne haggle, and a silk sold into the Fortis Silk Stall by `shop:sale`, as rsprox 1098),
   `fremennik-trials:branch-cut` { player }, and Runecrafting's `runecrafting:brimstail-essence`.

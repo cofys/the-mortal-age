@@ -721,8 +721,10 @@ type Rect = [number, number, number, number];
  */
 interface PlaceDef {
   key: string; names: string[]; page: string;
-  wikiPolygon?: true; slayerArea?: string; server?: { rects?: Rect[]; polygon?: Array<[number, number]>; from: string }; flood?: { from?: [number, number, number]; centre?: true; cap: number; bbox?: true };
+  wikiPolygon?: true; slayerArea?: string; server?: { rects?: Rect[]; polygon?: Array<[number, number]>; except?: Rect[]; from: string }; flood?: { from?: [number, number, number]; centre?: true; cap: number; bbox?: true };
   spawns?: string[];
+  /** The page pins only the surface way in to an underground place, so its points can't check the bounds. */
+  unpinned?: true;
   locLines?: { pages: string[]; location: string; pad?: number; square?: true };
 }
 interface Place { name: string; page: string; source: string; rects: Rect[] }
@@ -730,6 +732,14 @@ interface Place { name: string; page: string; source: string; rects: Rect[] }
 const MAX_PLACE_RECTS = 192;
 
 const PLACE_DEFS: PlaceDef[] = [
+  // Demonic Pacts places only the overlay names. Auburn Valley is the Wiki's outline; the dungeons and
+  // Ungael are their map squares; Hosidius and the castle (its south-west tower anvil too) are boxes of ours.
+  { key: "auburn-valley", names: ["Auburn Valley"], page: "Auburn_Valley", server: { polygon: [[1384, 3169], [1379, 3174], [1379, 3175], [1378, 3175], [1378, 3177], [1375, 3180], [1353, 3180], [1348, 3185], [1348, 3196], [1344, 3200], [1344, 3297], [1333, 3312], [1333, 3322], [1325, 3330], [1325, 3333], [1330, 3338], [1330, 3348], [1340, 3348], [1348, 3356], [1348, 3380], [1380, 3412], [1400, 3412], [1418, 3394], [1480, 3364], [1513, 3364], [1529, 3348], [1529, 3326], [1525, 3326], [1511, 3319], [1504, 3312], [1484, 3312], [1468, 3304], [1460, 3296], [1460, 3292], [1448, 3286], [1421, 3286], [1421, 3286], [1421, 3275], [1411, 3270], [1402, 3270], [1402, 3268], [1401, 3267], [1401, 3266], [1400, 3266], [1400, 3263], [1399, 3262], [1399, 3259], [1411, 3253], [1411, 3250], [1402, 3241], [1402, 3226], [1413, 3215], [1413, 3198]], except: [[1336, 3330, 1452, 3400]], from: "the Wiki's highlighted area, less Auburnvale (a box round its location pins)" } },
+  { key: "deep-wilderness-dungeon", unpinned: true, names: ["Deep Wilderness Dungeon"], page: "Deep_Wilderness_Dungeon", server: { rects: [[3008, 10304, 3071, 10367]], from: "the dungeon's map square" } },
+  { key: "wilderness-god-wars-dungeon", unpinned: true, names: ["Wilderness God Wars Dungeon"], page: "Wilderness_God_Wars_Dungeon", server: { rects: [[3008, 10112, 3071, 10175]], from: "the dungeon's map square" } },
+  { key: "ungael", names: ["Ungael"], page: "Ungael", server: { rects: [[2240, 4032, 2303, 4095]], from: "the island's map square" } },
+  { key: "hosidius", names: ["Hosidius"], page: "Hosidius", server: { rects: [[1664, 3456, 1855, 3647]], from: "a box round the town and its altars" } },
+  { key: "kourend-castle", names: ["Kourend Castle"], page: "Kourend_Castle", server: { rects: [[1590, 3645, 1660, 3700]], from: "a box round the castle and its south-west anvil" } },
   // The Wiki's own outlines.
   // The Resource Area's pins are its fence's corners.
   { key: "resource-area", names: ["Wilderness Resource Area", "Resource Area"], page: "Resource_Area", flood: { centre: true, cap: 600 } },
@@ -793,6 +803,10 @@ const PLACE_DEFS: PlaceDef[] = [
   // The Mage Arena bank cave (deep Wilderness, reached by the lever): the page's pin is the surface
   // building; the room itself is the cave, where Gundai the banker stands among the crates.
   { key: "mage-arena-bank", names: ["Mage Arena bank", "Mage Arena"], page: "Mage_Arena_bank", server: { rects: [[2526, 4705, 2546, 4730]], from: "the Mage Arena bank cave's room" }, spawns: ["Gundai#1600"] },
+  // The Port Sarim jail's cells (its prisoners), and the ground round the Colossal Wyrm's remains in the
+  // Avium Savannah (the Wiki's pin at 1640,2921; the box's size is ours).
+  { key: "port-sarim-jail", names: ["Port Sarim Jail"], page: "Wormbrain", server: { rects: [[3009, 3178, 3020, 3197]], from: "the jail's cells, round their spawns" } },
+  { key: "colossal-wyrm-remains", names: ["Colossal Wyrm Remains"], page: "Colossal_Wyrm_Remains", server: { rects: [[1625, 2906, 1655, 2936]], from: "fifteen tiles round the page's pin" } },
   // The Citharede Abbey (the Giants' Plateau, east of Al Kharid): the abbey and its cabbage field
   // round the page's own pin (it has no polygon).
   { key: "citharede-abbey", names: ["Citharede Abbey"], page: "Citharede_Abbey", server: { rects: [[3402, 3171, 3423, 3188]], from: "the abbey and its cabbage field" } },
@@ -1015,7 +1029,8 @@ function resolvePlaces() {
       const rects = others.reduce((kept: Rect[], other) => kept.flatMap((rect) => withoutRect(rect, other)), area.boxes.map(([minX, minY, maxX, maxY]) => [minX, minY, maxX, maxY] as Rect));
       Object.assign(place, { rects, source: `Slayer area ${def.slayerArea}` });
     } else if (def.server) {
-      Object.assign(place, { rects: def.server.rects ?? polygonRects(def.server.polygon!), source: def.server.from });
+      const rects = (def.server.except ?? []).reduce((kept: Rect[], other) => kept.flatMap((rect) => withoutRect(rect, other)), def.server.rects ?? polygonRects(def.server.polygon!));
+      Object.assign(place, { rects, source: def.server.from });
     } else if (def.locLines) {
       const pins = def.locLines.pages.flatMap((page) => locationPins(placePages.get(page) ?? "", def.locLines!.location));
       if (!pins.length) throw new Error(`place ${def.key}: no location line of ${def.locLines.location} on ${def.locLines.pages.join(", ")}`);
@@ -1038,7 +1053,7 @@ function resolvePlaces() {
         const out = tiles.find(([x, y]) => !placeHolds(place, x, y));
         if (out) throw new Error(`place ${def.key}: ${spec} spawns at ${out.join(",")}, outside it`);
       }
-    } else if (!def.locLines && !points.some(([x, y]) => placeHolds(place, x, y))) {
+    } else if (!def.locLines && !def.unpinned && !points.some(([x, y]) => placeHolds(place, x, y))) {
       // (A location-line place is built round its own pins, so it holds them by construction.)
       throw new Error(`place ${def.key}: none of ${def.page}'s map points (${points.map((p) => p.join(",")).join(" ") || "none"}) is inside it`);
     }
