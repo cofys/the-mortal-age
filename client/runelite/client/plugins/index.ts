@@ -49,6 +49,7 @@ import { ItemRarityPlugin } from "../../../game/plugins/itemrarity/ItemRarityPlu
 import { MenuSwapperPlugin } from "../../../game/plugins/menuswapper/MenuSwapperPlugin";
 import { MyKingdomPlugin } from "../../../game/plugins/mykingdom/MyKingdomPlugin";
 import { StallsPlugin } from "../../../game/plugins/shop/StallsPlugin";
+import { keepMenuSwapperForSavedSwaps } from "../../../game/plugins/menuswapper/migrateMenuSwapper";
 import { DoorKickerPlugin } from "../../../game/plugins/doorkicker/DoorKickerPlugin";
 import { MonsterExaminePlugin } from "../../../game/plugins/monsterexamine/MonsterExaminePlugin";
 import { InventorySetupsPlugin } from "../../../game/plugins/inventorysetups/InventorySetupsPlugin";
@@ -238,6 +239,7 @@ export const LEGACY_CONFIG_MIGRATIONS: ReadonlyArray<LegacyConfigMigration> = [
         name: "menuswapper",
         legacyKey: "osrs.plugin.menu_swapper.v1",
         enabledKey: "menuentryswapper",
+        migrate: keepMenuSwapperForSavedSwaps,
     },
     {
         name: "notes",
