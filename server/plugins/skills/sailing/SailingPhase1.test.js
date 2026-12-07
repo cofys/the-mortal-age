@@ -269,8 +269,8 @@ function lcg(seed) {
 {
   const items = require("../../../data/definitions/custom-items.json");
   const ids = new Set(items.map((i) => i.id));
-  assert.ok(ids.has(trading.TRADE_CRATE), "sealed trade crate (50005) defined");
-  assert.ok(ids.has(construction.BRIG_BLUEPRINT), "brig blueprint (50006) defined");
+  assert.ok(ids.has(trading.TRADE_CRATE), "sealed trade crate (50011) defined");
+  assert.ok(ids.has(construction.BRIG_BLUEPRINT), "brig blueprint (50012) defined");
 }
 
 console.log("SailingPhase1.test.js: all assertions passed");

@@ -8,7 +8,7 @@ const { content, dockNear } = require("./SailingContent.Sailing");
 const { currentWind, windXpFactor } = require("./SailingWind.plugin");
 
 const TRADE_VOYAGE_ATTRIBUTE = "sailing:trade-voyage";
-const TRADE_CRATE = 50005;
+const TRADE_CRATE = 50011; // renumbered 2026-12-07 merge: upstream claimed 50005 (Trailblazer harpoon)
 const COINS = 995;
 /** The level that unlocks coastal trading. */
 const TRADE_LEVEL = 10;

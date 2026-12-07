@@ -16,7 +16,7 @@ const { TaskManager } = require("../../../src/main/typescript/elvarg/game/task/T
 const { content, boatName, randomBoatName } = require("./SailingContent.Sailing");
 
 const BUILD_ATTRIBUTE = "sailing:boat-build";
-const BRIG_BLUEPRINT = 50006;
+const BRIG_BLUEPRINT = 50012; // renumbered 2026-12-07 merge: upstream claimed 50006 (Crystal of memories)
 const COINS = 995;
 /** What a shipwright charges for the brig blueprint. */
 const BLUEPRINT_PRICE = 100000;
