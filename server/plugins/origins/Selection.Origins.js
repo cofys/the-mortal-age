@@ -250,6 +250,10 @@ function grantKit(player, origin) {
 function onPlayerLogin(event) {
   const player = event?.player;
   if (!player || player.isPlayerBot?.() === true || hasOrigin(player)) return;
+  // Headless harness players (no network client) never see the choice; the
+  // fallback prompt would shadow their NPC dialogues (same seam as the
+  // ContentApiAuth / Kingdom Areas hasNetworkClient gates).
+  if (player.getSession?.()?.hasNetworkClient?.() !== true) return;
   pending.add(player);
   // Backstop: new accounts skip the welcome screen (appearance customizer),
   // so guarantee the choice opens even if onWelcomePlay never fires.
@@ -281,6 +285,9 @@ function onWelcomePlay({ player }) {
  */
 function onInterfaceClosed({ player, interfaceId }) {
   if (!player || player.isPlayerBot?.() === true || hasOrigin(player)) return;
+  // Headless harness players close 679 as part of dialogue flow; the
+  // new-account ceremony must not open for them (see onPlayerLogin gate).
+  if (player.getSession?.()?.hasNetworkClient?.() !== true) return;
   const id = interfaceId | 0;
   if (id === MAKEOVER_INTERFACE_ID) {
     if (guiHooks && !guiHooks.isOpen(player) && !openCreationGui(player)) {
