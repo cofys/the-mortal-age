@@ -8,7 +8,6 @@ import { AnimationSmoothingPlugin } from "../../../game/plugins/animationsmoothi
 import { BankPlugin } from "../../../game/plugins/bank/BankPlugin";
 import { BankTagsPlugin } from "../../../game/plugins/banktags/BankTagsPlugin";
 import { ClueScrollPlugin } from "../../../game/plugins/cluescrolls/ClueScrollPlugin";
-import { BoostsPlugin } from "../../../game/plugins/boosts/BoostsPlugin";
 import { ChatNotificationsPlugin } from "../../../game/plugins/chatnotifications/ChatNotificationsPlugin";
 import { ChatPastePlugin } from "../../../game/plugins/chatpaste/ChatPastePlugin";
 import { ExitGuardPlugin } from "../../../game/plugins/exitguard/ExitGuardPlugin";
@@ -64,7 +63,6 @@ import { StewardPlugin } from "../../../game/plugins/steward/StewardPlugin";
 import { WarTablePlugin } from "../../../game/plugins/wartable/WarTablePlugin";
 import { StatusBarsPlugin } from "../../../game/plugins/statusbars/StatusBarsPlugin";
 import { StretchedModePlugin } from "../../../game/plugins/stretchedmode/StretchedModePlugin";
-import { OpponentInfoPlugin } from "../../../game/plugins/opponentinfo/OpponentInfoPlugin";
 import { PrayerPlugin } from "../../../game/plugins/tabreorder/PrayerPlugin";
 import { FairyRingPlugin } from "../../../game/plugins/fairyring/FairyRingPlugin";
 import { PuzzleSolverPlugin } from "../../../game/plugins/puzzlesolver/PuzzleSolverPlugin";
@@ -142,13 +140,11 @@ export const CORE_PLUGINS: ReadonlyArray<PluginClass> = [
     AnimationSmoothingPlugin,
     TimersPlugin,
     StatusBarsPlugin,
-    BoostsPlugin,
     RegenMeterPlugin,
     PingGrapherPlugin,
     RunEnergyPlugin,
     TickCounterPlugin,
     IdleNotifierPlugin,
-    OpponentInfoPlugin,
     AdminWorldMapPlugin,
     SpellbookPlugin,
     PrayerPlugin,

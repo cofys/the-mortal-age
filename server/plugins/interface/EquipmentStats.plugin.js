@@ -296,6 +296,8 @@ function handleItemAction({ player, buttonId, action }) {
   const item = player.getEquipment().getItems()[equipmentSlot];
   if (!item || item.getId() <= 0) return true;
   if (action === 1) {
+    // A Remove never ends the attack, on any screen (docs/weapon-switching.md), so this stays the
+    // combat-free unequip the equipment tab and the bank's worn view use.
     EquipPacketListener.unequip(player, equipmentSlot);
   } else if (action === 10) {
     const definition = item.getDefinition();

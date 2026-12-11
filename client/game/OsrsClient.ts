@@ -2138,8 +2138,8 @@ export class OsrsClient {
                 applyWildernessHudLayout(self.widgetManager, self.varManager, scriptId);
                 self.clientPlugins.onScriptFinished(scriptId);
             },
-            onScriptPre: (scriptId: number, vm?: Cs2Vm) => {
-                self.clientPlugins.onScriptPreFired(scriptId, vm);
+            onScriptPre: (scriptId: number, vm?: Cs2Vm, intArgs?: readonly number[], objectArgs?: readonly any[]) => {
+                self.clientPlugins.onScriptPreFired(scriptId, vm, intArgs, objectArgs);
             },
             clientRevision: 235,
             // Canvas dimensions as defined by the renderer's current UI layout space.
@@ -4690,6 +4690,7 @@ export class OsrsClient {
                 const pane = this.widgetManager ? this.mapGameframeTargetUid(LOGOUT_TAB_PANE_UID) : -1;
                 return pane < 0 ? undefined : this.widgetManager.getSubInterface(pane)?.group ?? -1;
             },
+            closeModal: () => this.closeModalInterface(),
             // Mounted as the server's own interfaces are, so a change of layout carries it over.
             mountSwitcher: (hidden) => {
                 const mounted = this.serverSubInterfaces.get(LOGOUT_TAB_PANE_UID)?.payload;
