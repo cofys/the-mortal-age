@@ -658,3 +658,91 @@ test("spit roasts, cooked chompy and oomlie wrap: the recorded eat lines (rev 24
     assert.equal(player.hp, 50 + healed, name);
   }
 });
+
+test("Wiki eat lines: monkey bar, monkey nuts and banana stew are game lines with no heal line; red banana, Tchiki nuts, stuffed snake", () => {
+  // Wiki (Monkey bar, Monkey nuts, Banana stew): "Unlike most other food, eating a monkey bar results in a message
+  // You eat the monkey bar. even if the game messages are filtered. The message is the same regardless of whether
+  // it heals any health."
+  for (const [name, line, heal] of [
+    ["MONKEY_BAR", "You eat the monkey bar.", 5],
+    ["MONKEY_NUTS", "You eat the monkey nuts.", 4],
+    ["BANANA_STEW", "You eat the banana stew.", 11],
+  ]) {
+    const hurt = createPlayer();
+    hurt.give(0, id(name));
+    hurt.eat(0);
+    assert.equal(hurt.hp, 50 + heal, `${name} heals ${heal}`);
+    assert.deepEqual(hurt.messages, [line], `${name}: one game line, no heal line`);
+
+    const full = createPlayer({ hp: 99 });
+    full.give(0, id(name));
+    full.eat(0);
+    assert.deepEqual(full.messages, [line], `${name} at full health sends the same line`);
+  }
+  assert.equal(createPlayerEating("BANANA_STEW").slots[0].getId(), id("BOWL"), "banana stew leaves its bowl");
+
+  // Wiki (Red banana, Tchiki monkey nuts, Stuffed snake): the quoted eat messages.
+  for (const [name, line, hp] of [
+    ["RED_BANANA", "You eat the red banana. It's tastier than your average banana.", 55],
+    ["TCHIKI_MONKEY_NUTS", "You eat the Tchiki monkey nuts. They taste nutty.", 55],
+    ["STUFFED_SNAKE", "You eat the stuffed snake—it's quite a meal! It tastes like chicken.", 70],
+  ]) {
+    const player = createPlayerEating(name);
+    assert.equal(player.hp, hp, name);
+    assert.deepEqual(player.messages, [`spam: ${line}`, "spam: It heals some health."], name);
+  }
+});
+
+test("kebabs at full Hitpoints: no some-health line; the Varlamorian kebab doesn't seem to do a lot (Wiki)", () => {
+  // Wiki (Kebab): "It heals some health." "Message does not appear if you eat at full Hitpoints."
+  const kebab = Food._test.foodBite(id("KEBAB")).food;
+  assert.deepEqual(Food._test.applyFood(createPlayer({ hp: 99 }), kebab, () => 0.5), []);
+  assert.deepEqual(Food._test.applyFood(createPlayer({ hp: 98 }), kebab, () => 0.5), ["It heals some health."],
+    "a bite that heals anything keeps its line");
+  assert.deepEqual(Food._test.applyFood(createPlayer({ hp: 99 }), kebab, () => 0.1), ["That was a good kebab. You feel a lot better."],
+    "the Wiki notes nothing for the good outcome");
+
+  // Wiki (Varlamorian kebab): weights ~3/8/20/1 of 32; "You eat the kebab."; the good and some-health
+  // lines are "instead "It doesn't seem to do a lot." if you eat at full Hitpoints".
+  const { food } = Food._test.foodBite(id("VARLAMORIAN_KEBAB"));
+  assert.deepEqual(food.outcomes.map((outcome) => outcome.weight), [3, 8, 20, 1]);
+  const full = (roll) => Food._test.applyFood(createPlayer({ hp: 99 }), food, () => roll);
+  assert.deepEqual(full(0), ["Wow, that was an amazing kebab! You feel really invigorated."]);
+  assert.deepEqual(full(0.2), ["It doesn't seem to do a lot."], "good outcome at full Hitpoints");
+  assert.deepEqual(full(0.5), ["It doesn't seem to do a lot."], "some-health outcome at full Hitpoints");
+  assert.deepEqual(full(0.99), ["It doesn't seem to do a lot."]);
+  const hungry = createPlayer();
+  assert.deepEqual(Food._test.applyFood(hungry, food, () => 0.2), ["That was a good kebab. You feel a lot better."]);
+  assert.equal(hungry.hp, 50 + 6 + 13, "6 + 14% of 99");
+
+  const eaten = createPlayerEating("VARLAMORIAN_KEBAB");
+  assert.equal(eaten.messages[0], "spam: You eat the kebab.");
+});
+
+test("Papaya fruit restores 5% run energy; Ugthanki kebab says Yum! only when it heals (Wiki)", () => {
+  // Wiki (Papaya fruit): "They restore 8 Hitpoints and 5% run energy when eaten."
+  const papaya = createPlayerEating("PAPAYA_FRUIT");
+  assert.equal(papaya.hp, 58);
+  assert.equal(papaya.energy, 55);
+
+  // Wiki (Ugthanki kebab): "The player will exclaim Yum! in contentment if any hitpoints were restored when eaten."
+  const hungry = createPlayerEating("UGTHANKI_KEBAB_3");
+  assert.equal(hungry.hp, 69);
+  assert.deepEqual(hungry.said, ["Yum!"]);
+  assert.deepEqual(hungry.messages, ["spam: You eat the ugthanki kebab.", "spam: It heals some health."]);
+
+  const full = createPlayerEating("UGTHANKI_KEBAB_3", { hp: 99 });
+  assert.deepEqual(full.said, [], "no Yum! when nothing was restored");
+  assert.deepEqual(full.messages, ["spam: You eat the ugthanki kebab."]);
+
+  // 1883 is the bad kebab (Wiki: Ugthanki kebab (bad)), which shares the name; the Wiki gives it no "Yum!".
+  const bad = createPlayerEating("UGTHANKI_KEBAB");
+  assert.deepEqual(bad.said, [], "the bad kebab says nothing");
+});
+
+function createPlayerEating(name, options) {
+  const player = createPlayer(options);
+  player.give(0, id(name));
+  player.eat(0);
+  return player;
+}

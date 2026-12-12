@@ -8,7 +8,7 @@ import {
     DEVICE_OPTION_FOREGROUND_FPS,
     DEVICE_OPTION_FULLSCREEN,
     DEVICE_OPTION_VIEW_DISTANCE,
-    GAME_OPTION_LONG_PRESS,
+    applyTouchGameOption,
     chooseViewDistance,
     foregroundFpsCap,
     forgetSavedLoginDefaults,
@@ -294,6 +294,7 @@ import { runWidgetJsOp, setAction } from "../widgets/custom/dynamicWidgets";
 import { LOGOUT_GROUP, LOGOUT_TAB, WORLDSWITCHER_GROUP, WorldSwitcher } from "./worldswitcher/WorldSwitcher";
 import { isCurrentServer } from "./worldswitcher/worldList";
 import { readLocalStorageItem, writeLocalStorageItem } from "../common/utils/localStorage";
+import { openWidgetMenuAt } from "../widgets/gl/ui-input";
 import { cleanupInterfaceClickTargets, cleanupWidgetClickTarget, keepCancelSelectionTarget } from "../widgets/gl/widgets-gl";
 import { layoutWidgets } from "../widgets/layout/WidgetLayout";
 import { sanitizeText } from "../widgets/menu/utils";
@@ -1878,8 +1879,7 @@ export class OsrsClient {
             getPlayerDesign: () => this.playerDesign,
             getObjTypeLoader: () => this.objTypeLoader,
             getLeftClickOpensMenu: () => this.settings.leftClickOpensMenu,
-            openWidgetMenuAt: (canvasX, canvasY) =>
-                (this.renderer?.canvas as any)?.__inputBridge?.openMenuAt?.(canvasX, canvasY),
+            openWidgetMenuAt: (canvasX, canvasY) => openWidgetMenuAt(this.renderer, canvasX, canvasY),
             getInventory: () => this.inventory,
             getMinimapZoomEnabled: () => this.minimapZoomEnabled,
             getMenuOpen: () => this.menuOpen,
@@ -2472,7 +2472,7 @@ export class OsrsClient {
             },
             setGameOption: (optionId: number, value: number) => {
                 self.gameOptions.set(optionId, value);
-                if (optionId === GAME_OPTION_LONG_PRESS) self.inputManager.setMinimenuLongPressMs(value);
+                applyTouchGameOption(self.inputManager, optionId, value);
 
                 // Modern OSRS: CS2 scripts call gameoption_set with values from enum_981 lookup
                 // enum_981 maps percentage (0-100 varp) → 0-100 output (non-linear curve)
@@ -2719,6 +2719,8 @@ export class OsrsClient {
                 this.mobileChatKeyboard.showFromGesture();
             };
         }
+        this.inputManager.keepsTouchHover = () =>
+            this.menuOpen || !!(this.renderer?.canvas as any)?.__ui?.menu?.open;
         this.inputManager.onCanvasTouchTap = (x, y) => {
             switch (keyboardTapAt(x, y)) {
                 case "button":
@@ -6814,6 +6816,7 @@ export class OsrsClient {
 
             case "open_server_list":
                 this.loginState.serverListOpen = true;
+                this.loginState.serverListPage = 0;
                 this.loginState.serverSwitchConfirm = null;
                 this.loginState.virtualKeyboardVisible = false;
                 this.loginRenderer

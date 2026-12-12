@@ -345,10 +345,15 @@ function applyFood(player, food, random = Math.random, foodEvent = {}) {
   if (food.outcomes) {
     const outcome = rollOutcome(food.outcomes, random);
     foodEvent.restores = healAmount(outcome.heal, maxHp, random, baseLevels(player));
-    healBy(player, foodEvent.restores);
+    const healed = healBy(player, foodEvent.restores);
     applyStats(player, outcome);
     const drained = outcome.drainRandom ? drainRandomSkill(player, outcome.drainRandom, random) : undefined;
-    if (outcome.message) after.push(outcome.message);
+    // A healing outcome eaten at full Hitpoints sends `fullHealthMessage` in place of its line, or nothing
+    // when that is null (Wiki, Kebab: "It heals some health." "does not appear if you eat at full Hitpoints";
+    // Varlamorian kebab: the good and some-health lines are "instead "It doesn't seem to do a lot."").
+    const fullHealth = outcome.heal !== undefined && healed <= 0 && outcome.fullHealthMessage !== undefined;
+    const message = fullHealth ? outcome.fullHealthMessage : outcome.message;
+    if (message) after.push(message);
     if (outcome.drainMessage && (drained || outcome.drain)) {
       after.push(outcome.drainMessage.replace("{skill}", drained?.getName?.() ?? ""));
     }
@@ -437,7 +442,10 @@ function eat(event) {
     ? line => player.sendMessage(line)
     : line => sender.sendTypedMessage(core.ChatType.SPAM, line);
   send(message);
-  if (food.say) player.forceChat(food.say);
+  // `sayWhenHealed`: only when the bite restored Hitpoints (Wiki, Ugthanki kebab: "Yum!" "if any hitpoints were
+  // restored when eaten").
+  const healedHitpoints = player.getSkillManager().getCurrentLevel(core.Skill.HITPOINTS) > hitpointsBefore;
+  if (food.say && (!food.sayWhenHealed || healedHitpoints)) player.forceChat(food.say);
   for (const line of after) send(line);
   // The Halloween 2020 candies leave tracking_food_eaten alone (rsprox 229/00245: three eats, ticks 510,
   // 603 and 607, with no varp change).
