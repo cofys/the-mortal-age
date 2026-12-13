@@ -149,6 +149,7 @@ function harness(t, members = true) {
     onItemAction(name, actions) { hooks[name] = actions; },
     onItemOnObject(handler) { (hooks.itemOnObject ??= []).push(handler); },
     onItemOnNpc(handler) { (hooks.itemOnNpc ??= []).push(handler); },
+    onNpcDialogueCondition(handler) { (hooks.dialogueCondition ??= []).push(handler); },
     onObjectRoute(handler) { (hooks.objectRoute ??= []).push(handler); },
     onGroundItemPickup(handler) { (hooks.groundPickup ??= []).push(handler); },
     onObjectInteraction(a, b) {
@@ -979,6 +980,18 @@ test('all Certer brothers use cache models, distinct answers, owner/op/interface
   }
 });
 
+for (const [x, y, z, source] of [[3222, 3222, 0, 'certer'], [3732, 10281, 1, null]]) {
+  test(`Certer names its source for a league task, except underwater (Wiki: Certer kebab task) at ${x},${y},${z}`, t => {
+    const h = harness(t), p = h.player(), seen = [];
+    h.api.onCustomEvent('random-events:reward', event => seen.push(event.source));
+    const npc = h.spawn(p, 4);
+    p.location = new Location(x, y, z); npc.location = new Location(x, y, z);
+    h.random(0); h.hooks.Niles['Talk-to']({ player: p, npc });
+    h.random(0.6); certerChoice(h, p, answerLabel(p));
+    assert.deepEqual(seen, [source]);
+  });
+}
+
 test('Certer wrong answers end without a reward; expiry closes its interface', t => {
   const h = harness(t), p = h.player(), npc = h.spawn(p, 4);
   h.random(0); h.hooks.Niles['Talk-to']({ player: p, npc });
@@ -1443,6 +1456,17 @@ test('Thessalia exchanges a frog token for costume pieces, keeping the rest', t 
   assert.deepEqual(pageTexts(p), ["I'll take the reward lamp, thanks."]);
   endChat(p);
   assert.equal(p.rewards.at(-1), I.LAMP);
+});
+
+test("Thessalia's transcript token option is only for a player holding one", t => {
+  const h = harness(t), p = h.player();
+  const ask = npcId => h.hooks.dialogueCondition
+    .map(answer => answer({ player: p, npcId, text: 'If the player has a frog token:' })).find(answer => answer !== null);
+  assert.equal(ask(N.THESSALIA), false);
+  p.slots[0] = new Item(I.FROG_TOKEN, 1);
+  assert.equal(ask(N.THESSALIA), true);
+  assert.equal(ask(N.THESSALIA_2), true);
+  assert.equal(ask(N.FROG), undefined, 'other NPCs keep their own answers');
 });
 
 // The royal sets are two pieces for one token: with no room for the second, the token is kept and nothing is lost.
